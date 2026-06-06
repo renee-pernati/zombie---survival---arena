@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Zombie Survival Arena - Fight waves of undead in this action-packed browser survival game.">
+  <title>Zombie Survival Arena</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" aria-label="Zombie Survival Arena game canvas"></canvas>
+
+    <!-- HUD (visible during gameplay) -->
+    <div id="hud" class="hidden" aria-hidden="true">
+      <div class="hud-top">
+        <div class="hud-stat">
+          <span class="label">SCORE</span>
+          <span id="scoreDisplay">0</span>
+        </div>
+        <div class="hud-stat wave-stat">
+          <span class="label">WAVE</span>
+          <span id="waveDisplay">1</span>
+        </div>
+        <div class="hud-stat">
+          <span class="label">LEVEL</span>
+          <span id="levelDisplay">1</span>
+        </div>
+        <div class="hud-stat fps-stat">
+          <span class="label">FPS</span>
+          <span id="fpsDisplay">60</span>
+        </div>
+      </div>
+
+      <div class="bars-container">
+        <div class="bar-group">
+          <div class="bar-label">
+            <span>HEALTH</span>
+            <span id="healthText">100 / 100</span>
+          </div>
+          <div class="bar-track health-track">
+            <div id="healthBar" class="bar-fill health-fill"></div>
+          </div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label">
+            <span>XP</span>
+            <span id="xpText">0 / 100</span>
+          </div>
+          <div class="bar-track xp-track">
+            <div id="xpBar" class="bar-fill xp-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="weaponInfo" class="weapon-info">
+        <span id="weaponName">Pistol</span>
+        <span id="ammoInfo"></span>
+      </div>
+
+      <div id="waveBanner" class="wave-banner hidden">
+        <span id="waveBannerText">WAVE 1</span>
+      </div>
+
+      <div id="levelUpBanner" class="level-banner hidden">
+        LEVEL UP!
+      </div>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="mainMenu" class="menu-overlay">
+      <div class="menu-panel">
+        <h1 class="game-title">
+          <span class="title-zombie">ZOMBIE</span>
+          <span class="title-survival">SURVIVAL ARENA</span>
+        </h1>
+        <p class="menu-subtitle">Survive the horde. Upgrade. Dominate.</p>
+        <div class="high-score-box">
+          <span class="label">HIGH SCORE</span>
+          <span id="menuHighScore">0</span>
+        </div>
+        <button id="btnPlay" class="btn btn-primary">PLAY</button>
+        <button id="btnSettings" class="btn btn-secondary">SETTINGS</button>
+        <div class="controls-hint desktop-hint">
+          <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move · Mouse Aim & Shoot · <kbd>P</kbd> Pause · <kbd>R</kbd> Restart</p>
+        </div>
+        <div class="controls-hint mobile-hint">
+          <p>Left stick to move · Right stick to aim & shoot</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Menu -->
+    <div id="pauseMenu" class="menu-overlay hidden">
+      <div class="menu-panel">
+        <h2>PAUSED</h2>
+        <button id="btnResume" class="btn btn-primary">RESUME</button>
+        <button id="btnPauseSettings" class="btn btn-secondary">SETTINGS</button>
+        <button id="btnRestart" class="btn btn-secondary">RESTART</button>
+        <button id="btnQuit" class="btn btn-danger">QUIT TO MENU</button>
+      </div>
+    </div>
+
+    <!-- Settings Menu -->
+    <div id="settingsMenu" class="menu-overlay hidden">
+      <div class="menu-panel">
+        <h2>SETTINGS</h2>
+        <div class="setting-row">
+          <label for="soundToggle">Sound Effects</label>
+          <button id="soundToggle" class="toggle-btn" aria-pressed="true" data-setting="sound">ON</button>
+        </div>
+        <div class="setting-row">
+          <label for="musicToggle">Music</label>
+          <button id="musicToggle" class="toggle-btn" aria-pressed="true" data-setting="music">ON</button>
+        </div>
+        <div class="setting-row">
+          <label for="shakeToggle">Screen Shake</label>
+          <button id="shakeToggle" class="toggle-btn" aria-pressed="true" data-setting="shake">ON</button>
+        </div>
+        <div class="setting-row">
+          <label for="particlesToggle">Particles</label>
+          <button id="particlesToggle" class="toggle-btn" aria-pressed="true" data-setting="particles">ON</button>
+        </div>
+        <div class="setting-row">
+          <label for="difficultySelect">Difficulty</label>
+          <select id="difficultySelect" class="select-input">
+            <option value="easy">Easy</option>
+            <option value="normal" selected>Normal</option>
+            <option value="hard">Hard</option>
+            <option value="nightmare">Nightmare</option>
+          </select>
+        </div>
+        <button id="btnSettingsBack" class="btn btn-primary">BACK</button>
+      </div>
+    </div>
+
+    <!-- Game Over -->
+    <div id="gameOverMenu" class="menu-overlay hidden">
+      <div class="menu-panel">
+        <h2>GAME OVER</h2>
+        <div class="game-over-stats">
+          <div class="stat-row">
+            <span>Score</span>
+            <span id="finalScore">0</span>
+          </div>
+          <div class="stat-row">
+            <span>Wave Reached</span>
+            <span id="finalWave">0</span>
+          </div>
+          <div class="stat-row">
+            <span>Level Reached</span>
+            <span id="finalLevel">0</span>
+          </div>
+          <div class="stat-row highlight hidden" id="newHighScoreRow">
+            <span>NEW HIGH SCORE!</span>
+          </div>
+        </div>
+        <button id="btnPlayAgain" class="btn btn-primary">PLAY AGAIN</button>
+        <button id="btnGameOverMenu" class="btn btn-secondary">MAIN MENU</button>
+      </div>
+    </div>
+
+    <!-- Mobile Controls -->
+    <div id="mobileControls" class="mobile-controls hidden" aria-hidden="true">
+      <div id="moveJoystick" class="joystick-zone move-zone">
+        <div class="joystick-base">
+          <div id="moveKnob" class="joystick-knob"></div>
+        </div>
+        <span class="joystick-label">MOVE</span>
+      </div>
+      <div id="aimJoystick" class="joystick-zone aim-zone">
+        <div class="joystick-base">
+          <div id="aimKnob" class="joystick-knob"></div>
+        </div>
+        <span class="joystick-label">AIM</span>
+      </div>
+      <button id="mobilePauseBtn" class="mobile-pause-btn" aria-label="Pause game">⏸</button>
+    </div>
+
+    <!-- Damage overlay -->
+    <div id="damageOverlay" class="damage-overlay"></div>
+  </div>
+
+  <script src="game.js" type="module"></script>
+</body>
+</html>
